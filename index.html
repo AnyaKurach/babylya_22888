@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>babylya_228</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: 'Montserrat', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: url('https://i.pinimg.com/1200x/4a/d5/e9/4ad5e97d526e07601c1a3e02fed6ea50.jpg') no-repeat center center fixed;
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+.container { text-align: center; padding: 20px; width: 100%; max-width: 900px; margin: auto; }
+input { padding: 10px; font-size: 16px; margin: 10px 0; border-radius: 10px; border: 1px solid #F5C5C5; width: 80%; max-width: 300px; }
+button { padding: 10px 20px; font-size: 16px; border-radius: 12px; border: none; background-color: #F5C5C5; cursor: pointer; margin: 10px; transition: 0.3s; }
+button:hover { transform: scale(1.05); }
+.hidden { display: none; }
+
+.gifts { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.card { width: 160px; height: 220px; perspective: 1000px; margin: 10px; }
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+.card-front img, .card-back img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.card-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #FFF0F5;
+  padding: 5px;
+}
+.card-back a {
+  text-decoration: none;
+  color: #000;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+/* Фінальне фото зверху */
+#final-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  max-width: 80%;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 999;
+  display: none;
+}
+#final-container img { width: 100%; border-radius: 12px; }
+
+/* Зображення на етапах віку і імені */
+#age-container img, #name-container img { width: 200px; max-width: 50%; border-radius: 12px; margin-bottom: 10px; }
+
+@media(max-width:600px){
+  .gifts { flex-direction: column; align-items: center; }
+  .card { width: 80%; height: 200px; }
+  #age-container img, #name-container img { width: 150px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Етап 1: Вік -->
+<div class="container" id="age-container">
+  <img src="https://i.pinimg.com/736x/00/85/a9/0085a93b1f3107a55750df496df33442.jpg" alt="Welcome">
+  <h2>Введіть ваш вік:</h2>
+  <input type="number" id="age-input" placeholder="Ваш вік">
+  <button type="button" onclick="submitAge()">Відправити</button>
+</div>
+
+<!-- Етап 2: Ім'я -->
+<div class="container hidden" id="name-container">
+  <img src="https://i.pinimg.com/736x/02/08/86/020886fe72be315c703293fe9983e9cf.jpg" alt="Name prompt">
+  <h2>Введіть ім'я:</h2>
+  <input type="text" id="name-input" placeholder="Ім'я">
+  <button type="button" onclick="submitName()">Відправити</button>
+</div>
+
+<!-- Етап 3: Подарунки -->
+<div class="container hidden" id="gifts-container">
+  <h2>Оберіть подарунок:</h2>
+  <div class="gifts" id="gift-buttons"></div>
+</div>
+
+<!-- Фінальне фото зверху -->
+<div id="final-container">
+  <img src="https://i.pinimg.com/736x/08/89/44/08894424be37a2208b4dbe3e16da7815.jpg" alt="Final">
+</div>
+
+<script>
+const cardImages = [
+  "https://i.pinimg.com/1200x/7d/3a/47/7d3a472bd89f86da4f9621275702ba40.jpg",
+  "https://i.pinimg.com/736x/36/ee/fb/36eefb0656d43969e2763264cf3dd061.jpg",
+  "https://i.pinimg.com/736x/fd/09/9c/fd099c7391225835a200ab76c57172c0.jpg",
+  "https://i.pinimg.com/736x/2a/02/33/2a023364b036ad64bb0d8b1ba6d06153.jpg",
+  "https://i.ytimg.com/vi/PvVsdj5hE_0/maxresdefault.jpg"
+];
+
+const gifts = [
+  {name: "М’яч", img: "https://fcdynamo.com/shop_gallery/pictures/5478/title.jpg", url: "https://fcdynamo.com/shop/product/Myach-igrashka-D-Kyiv-malenkyi000004115"},
+  {name: "Шарф", img: "https://fcdynamo.com/shop_gallery/pictures/5393/title.jpg", url: "https://fcdynamo.com/shop/product/SHarf-Dynamo-Kyiv-Ukraina-2025000004217"},
+  {name: "Кепка FCDK Elite синя", img: "https://fcdynamo.com/shop_gallery/pictures/5325/title.jpg", url: "https://fcdynamo.com/shop/product/Kepka-FCDK-Elite-synya-2526000004151"},
+  {name: "Шарф Dynamo Київ Зірки", img: "https://fcdynamo.com/shop_gallery/pictures/5292/title.jpg", url: "https://fcdynamo.com/shop/product/SHarf-Dynamo-Kyiv-Zirky-2025000004116"},
+  {name: "Кепка FCDK 1927", img: "https://fcdynamo.com/shop_gallery/pictures/5454/title.jpg", url: "https://fcdynamo.com/shop/product/Kepka-FCDK-1927000004278"}
+];
+
+function submitAge() {
+  const age = document.getElementById('age-input').value.trim();
+  if(age && !isNaN(age)) {
+    document.getElementById('age-container').classList.add('hidden');
+    document.getElementById('name-container').classList.remove('hidden');
+  } else {
+    alert("Будь ласка, введіть правильний вік числом");
+  }
+}
+
+function submitName() {
+  const name = document.getElementById('name-input').value.trim().toLowerCase();
+  if(name === "кошк") {
+    document.getElementById('name-container').classList.add('hidden');
+    document.getElementById('gifts-container').classList.remove('hidden');
+    showGiftCards();
+  } else {
+    alert("Невірне ім'я");
+  }
+}
+
+function showGiftCards() {
+  const container = document.getElementById('gift-buttons');
+  container.innerHTML = "";
+  const shuffled = gifts.map((g, i) => ({...g, frontImg: cardImages[i]})).sort(() => Math.random() - 0.5);
+
+  shuffled.forEach(gift => {
+    const card = document.createElement('div');
+    card.classList.add('card');
+
+    const inner = document.createElement('div');
+    inner.classList.add('card-inner');
+
+    // Передня сторона
+    const front = document.createElement('div');
+    front.classList.add('card-front');
+    const imgFront = document.createElement('img');
+    imgFront.src = gift.frontImg;
+    front.appendChild(imgFront);
+
+    // Задня сторона
+    const back = document.createElement('div');
+    back.classList.add('card-back');
+    const imgBack = document.createElement('img');
+    imgBack.src = gift.img;
+    const link = document.createElement('a');
+    link.href = gift.url;
+    link.target = "_blank";
+    link.textContent = "Перейти до подарунку";
+    back.appendChild(imgBack);
+    back.appendChild(link);
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    card.appendChild(inner);
+    container.appendChild(card);
+
+    card.addEventListener('click', () => {
+      // Знімаємо переворот з інших карток
+      document.querySelectorAll('.card').forEach(c => {
+        if(c !== card) c.classList.remove('flipped');
+      });
+      card.classList.toggle('flipped');
+      // Показ фінального фото після вибору
+      document.getElementById('final-container').style.display = 'block';
+    });
+  });
+}
+</script>
+</body>
+</html>
+
+
+
+
